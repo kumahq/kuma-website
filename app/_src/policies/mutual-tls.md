@@ -27,9 +27,13 @@ Remember that by default mTLS **is not** enabled and needs to be explicitly enab
 Always make sure that a {% if_version lte:2.5.x %}[`TrafficPermission`](/docs/{{ page.release }}/policies/traffic-permissions){% endif_version %}{% if_version gte:2.6.x %}[`MeshTrafficPermission`](/docs/{{ page.release }}/policies/meshtrafficpermission){% endif_version %} resource is present before enabling mTLS in a Mesh in order to avoid unexpected traffic interruptions caused by a lack of authorization between proxies.
 {% endtip %}
 
-To enable mTLS we need to configure the `mtls` property in a [`Mesh`](/docs/{{ page.release }}/production/mesh/) resource. We can have as many `backends` as we want, but only one at a time can be enabled via the `enabledBackend` property.
+To enable mTLS we need to configure the `mtls` property in a [`Mesh`](/docs/{{ page.release }}/production/mesh/) resource. The `backends` list accepts one backend, and `enabledBackend` selects that backend.
 
 If `enabledBackend` is missing or empty, then mTLS will be disabled for the entire Mesh.
+
+{% warning %}
+Changing `enabledBackend` to a different CA while mTLS is enabled is forbidden. To replace a `provided` CA without disabling mTLS, keep the existing backend and Secret names and follow the [provided CA rotation procedure](#replacing-a-provided-ca).
+{% endwarning %}
 
 ## Usage of "builtin" CA
 
@@ -37,7 +41,7 @@ This is the fastest and simplest way to enable mTLS in {{site.mesh_product_name}
 
 With a `builtin` CA backend type, {{site.mesh_product_name}} will dynamically generate its own CA root certificate and key that it uses to automatically provision (and rotate) certificates for every replica of every service.
 
-We can specify more than one `builtin` backend with different names, and each one of them will be automatically provisioned with a unique pair of certificate + key (they are not shared).
+The `builtin` backend is automatically provisioned with its own pair of certificate and key, which are not shared with other backends.
 
 To enable a `builtin` mTLS for the entire Mesh we can apply the following configuration:
 
@@ -414,6 +418,16 @@ Unlike the CA certificate, the data plane proxy certificates are not permanently
 By default, the expiration time of a data plane proxy certificate is `30` days. {{site.mesh_product_name}} rotates these certificates automatically after 4/5 of the certificate validity time (ie: for the default `30` days expiration, that would be every `24` days).
 
 You can update the duration of the data plane proxy certificates by updating the `dpCert` property on every available mTLS backend.
+
+### Replacing a provided CA
+
+To replace a `provided` CA without changing `enabledBackend`, keep the backend and Secret names and update the Secret contents gradually:
+
+1. Add the new CA certificate to the trusted certificate list alongside the old CA, while keeping the old CA certificate and private key as the signing material.
+2. After data plane proxies renew their certificates and connectivity is verified, change the signing material to the new CA certificate and private key while keeping both CA certificates trusted.
+3. After all proxies renew certificates signed by the new CA and connectivity is verified, remove the old CA certificate from the trusted list.
+
+Wait for or trigger data plane proxy certificate renewal after each update, and verify connectivity before continuing. Removing the old CA before every proxy has renewed can interrupt mTLS connections.
 
 You can inspect the certificate rotation statistics by executing the following command (supported on both Kubernetes and Universal):
 
