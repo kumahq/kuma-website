@@ -382,7 +382,7 @@ spec:
 {% endif_version %}
 
 {% if_version gte:2.9.x %}
-{% policy_yaml namespace=kuma-demo use_meshservice=true %}
+{% policy_yaml namespace=kuma-demo %}
 
 ```yaml
 type: MeshLoadBalancingStrategy
@@ -394,7 +394,6 @@ spec:
         kind: MeshMultiZoneService
         name: backend
         namespace: kuma-demo
-        _port: 8080
         sectionName: http
       default:
         localityAwareness:
@@ -601,7 +600,7 @@ spec:
 {% endpolicy_yaml %}
 {% endif_version %}
 {% if_version gte:2.9.x %}
-{% policy_yaml namespace=kuma-demo use_meshservice=true %}
+{% policy_yaml namespace=kuma-demo %}
 
 ```yaml
 type: MeshLoadBalancingStrategy
@@ -614,7 +613,6 @@ spec:
         name: backend
         namespace: kuma-demo
         sectionName: http
-        _port: 8080
       default:
         localityAwareness:
           crossZone:
@@ -685,7 +683,7 @@ spec:
 {% endpolicy_yaml %}
 {% endif_version %}
 {% if_version gte:2.9.x %}
-{% policy_yaml namespace=kuma-demo use_meshservice=true %}
+{% policy_yaml namespace=kuma-demo %}
 
 ```yaml
 type: MeshLoadBalancingStrategy
@@ -698,7 +696,6 @@ spec:
         name: backend
         namespace: kuma-demo
         sectionName: http
-        _port: 8080
       default:
         localityAwareness:
           localZone:
