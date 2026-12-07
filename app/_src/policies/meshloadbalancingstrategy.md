@@ -141,6 +141,12 @@ Local zone routing allows you to define traffic routing rules within a local zon
 {% warning %}
 Remember that cross-zone traffic requires [mTLS to be enabled](/docs/{{ page.release }}/policies/mutual-tls).
 {% endwarning %}
+{% if_version gte:2.9.x %}
+{% tip %}
+When you use [MeshService](/docs/{{ page.release }}/networking/meshservice/), traffic to a `MeshService` always goes to a single zone, so `crossZone` failover has no other zones to fail over to.
+To fail over across zones, target a [MeshMultiZoneService](/docs/{{ page.release }}/networking/meshmultizoneservice/) that groups the `MeshServices` from each zone, as in the [examples](#examples) below.
+{% endtip %}
+{% endif_version %}
 Advanced locality-aware load balancing provides a powerful means of defining how your service should behave when there is no instances of your service available or they are in a degraded state in your local zone. With this feature, you have the flexibility to configure the fallback behavior of your service, specifying the order in which it should attempt fallback options and defining different behaviors for instances located in various zones.
 
 - **`crossZone`** - (optional) allows to define behaviour when there is no healthy instances of the service. When not defined, cross zone traffic is disabled.
