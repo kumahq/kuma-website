@@ -11,7 +11,7 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     ast (2.4.3)
     base64 (0.3.0)
-    bigdecimal (4.1.3)
+    bigdecimal (4.1.4)
     colorator (1.1.0)
     concurrent-ruby (1.3.8)
     csv (3.3.6)
@@ -132,7 +132,7 @@ PLATFORMS
 
 DEPENDENCIES
   base64 (= 0.3.0)
-  bigdecimal (= 4.1.3)
+  bigdecimal (= 4.1.4)
   csv (= 3.3.6)
   jekyll_kuma_plugins!
   rake (= 13.4.2)
